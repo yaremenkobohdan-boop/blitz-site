@@ -120,6 +120,7 @@
 
   function success(ref, test) {
     done = true;
+    pendingCalc = null;   // відправлено: calc більше не потрібен
     mount.innerHTML = test
       ? '<div class="sf-msg sf-ok sf-done" role="status"><h4>Тест: заявку збережено в BOS</h4><p>Це тестова заявка (sf_test=1): у CRM вона не передається й у статистику не входить. Номер: ' + esc(ref) + '.</p></div>'
       : '<div class="sf-msg sf-ok sf-done" role="status"><h4>Дякуємо! Заявку отримано.</h4><p>Менеджер зв’яжеться з вами найближчим часом. Якщо питання термінове — зателефонуйте: <a href="tel:+380672804030">' + PHONE + '</a>.</p></div>';
@@ -145,6 +146,7 @@
     var payload = { v: 1, form: KIND, id: sid, name: d.name, last_name: d.last_name, company: d.company, phone: d.phone, email: d.email, message: d.message, consent: true, hp: val('website'), dt: Date.now() - T0, page: location.pathname, utm: u.utm, ref: u.ref, click: u.click };
     try { var j = window.blitzJourney && window.blitzJourney(); if (j) { payload.landing = j.landing; payload.path = j.path; } } catch (e) {}
     try { if (window.__sfSrc) payload.src = String(window.__sfSrc).slice(0, 24); } catch (e) {}
+    if (pendingCalc) payload.calc = pendingCalc;   // структурований розрахунок калькулятора (SKU) — лише якщо вікно відкрито з calc; лишається на повторах (lastPayload)
     lastPayload = payload;
     run(payload);
   });
@@ -152,6 +154,7 @@
 
   /* ───── ВІКНО ───── */
   var modal = null, dlg = null, lastFocus = null, opened = false, mountEl = null;
+  var pendingCalc = null;   // calc останнього open({calc}); скидається при кожному open без calc і після успішної відправки
   var MCSS = '.sf-modal{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}.sf-modal[hidden]{display:none}' +
     '.sf-backdrop{position:absolute;inset:0;background:rgba(20,15,10,.55)}' +
     '.sf-dialog{position:relative;background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(234,88,12,.14);width:100%;max-width:560px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:32px 32px 28px;outline:none;font-family:var(--font-body,Montserrat,system-ui,sans-serif)}' +
@@ -195,6 +198,7 @@
       if (mountEl.getAttribute('data-sf-ready') && api.isDone && api.isDone()) { mountEl.removeAttribute('data-sf-ready'); mountEl.innerHTML = ''; }
     }
     if (!mountEl.getAttribute('data-sf-ready')) init(mountEl);
+    pendingCalc = o.calc || null;   // не тягнемо старий calc в іншу заявку
     window.__sfSrc = o.source || window.__sfSrc || 'btn';
     if (o.message && api.setMessage) api.setMessage(o.message);
     modal.hidden = false;

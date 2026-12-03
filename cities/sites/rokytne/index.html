@@ -141,7 +141,8 @@ footer h4{margin:0 0 8px;color:var(--fg)}footer a{color:var(--acc);text-decorati
 .aud-note{font-size:12.5px;color:var(--fg3);margin-top:14px;max-width:90ch}
 .bf26{background:var(--accsoft);border-bottom:1px solid var(--line)}.bf26[hidden]{display:none}.bf26.noimg .wrap{grid-template-columns:1fr}.bf26 .wrap{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:36px;align-items:center;padding-block:28px}.bf26 .bf-img{display:block}.bf26 img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 8px 24px rgba(234,88,12,.18)}.bf26 .bf-tag{display:inline-block;font:800 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--grad);padding:6px 14px;border-radius:9999px;margin-bottom:14px}.bf26 h2{font:900 clamp(26px,4vw,40px)/1.1 var(--font);margin:0 0 12px;text-wrap:balance}.bf26 p{margin:0 0 18px;max-width:560px}.bf26 .bf-fine{font-size:12.5px;color:var(--fg3);margin:16px 0 0}@media(max-width:720px){.bf26 .wrap{grid-template-columns:1fr;gap:20px;padding-block:20px}.bf26 .bf-img{max-width:340px}}</style>
 <script src="https://blitz.com.ua/assets/analytics.js" defer=""></script>
-<script src="https://blitz.com.ua/assets/site-form.js?v=20261126b" data-form="request" defer=""></script>
+<script src="https://blitz.com.ua/assets/site-form.js?v=20261203a" data-form="request" defer=""></script>
+<script src="https://blitz.com.ua/assets/radio-sku.js?v=20261203a" defer=""></script>
 <script type="application/ld+json" id="ldFaq">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Скільки коштує реклама на радіо у Рокитному?","acceptedAnswer":{"@type":"Answer","text":"Пакет на одну станцію Рокитного коштує 1 500 грн за 28 днів. Для швидшого розрахунку скористайтеся калькулятором: він враховує станції, термін, фіксовану позицію й податки."}},{"@type":"Question","name":"Що входить у пакет?","acceptedAnswer":{"@type":"Answer","text":"Ролик 20 секунд, 5 виходів на день, 28 днів, разом 2 800 секунд ефіру. Якщо ролик довший або виходів більше, оплата рахується за фактичні секунди."}},{"@type":"Question","name":"Чи можна розмістити рекламу одразу в кількох містах?","acceptedAnswer":{"@type":"Answer","text":"Так. Мережа БЛІЦ-ФМ охоплює 7 міст, усього 16 станцій. У калькуляторі можна обрати будь-які станції та міста, ціни підсумуються, а для великих комбінацій діють пакетні знижки."}},{"@type":"Question","name":"Хто робить рекламний ролик?","acceptedAnswer":{"@type":"Answer","text":"Ми: пишемо сценарій, озвучуємо й записуємо. Вартість виготовлення від 1 250 грн за інформаційний ролик. Готовий ролик можна принести свій."}},{"@type":"Question","name":"Як я дізнаюся, що ролик вийшов?","acceptedAnswer":{"@type":"Answer","text":"Ми надаємо звіт про виходи в ефір з датами й часом. Також можна окремо замовити фіксовану позицію в блоці (+20%)."}},{"@type":"Question","name":"Які населені пункти чують наше радіо у Рокитному?","acceptedAnswer":{"@type":"Answer","text":"Покриття показане на карті вище. Серед населених пунктів у зоні: Узин, Тараща, Біла Церква, Кагарлик, Богуслав, Миронівка, Ставище, Володарка, Обухів, Ржищів, Жашків."}}]}</script></head>
 <body data-city="rk">
 
@@ -437,9 +438,10 @@ function priceRow(){
  return p?{p:p,label:label}:null
 }
 function clipSecs(days){var t=0;S.clips.forEach(function(c){var d=Math.max(+c.d||0,0),s=Math.max(+c.s||0,0);t+=d*s*days});return t}
-var lastText='';
+var lastText='',lastCalc=null;   /* lastCalc: структурований calc (SKU) для заявки у BOS; null = не надсилати (спонсорство, ролики, невпевнена відповідність) */
 function syncDays(){syncPromoBtn();var n=$('daysNote');if(n)n.innerHTML=daysNote()+'. Знижка за обсягом: '+RadioCalc.volumeText(PRICES)+'.';document.querySelectorAll('#daysChips .chip').forEach(function(b){b.setAttribute('aria-pressed',(+b.dataset.days===S.days)?'true':'false')})}
 function calc(){
+ lastCalc=null;
  var o=$('sumBody'),taxR=PRICES.tax[S.tax][1],tn=PRICES.tax[S.tax][0];
  if(S.tab==='spo'){
   var pr=PRICES.sponsor[S.sp],pp=PRICES.prepay[S.pre],disc=pp[1],mm=/(\d+)\s*міс/.exec(pp[0]),months=mm?+mm[1]:0,base=pr[1],aft=Math.round(base*(1-disc)),tot=Math.round(aft*(1+taxR)),sub=Math.round(base*months*(1-disc)),totAll=sub+Math.round(sub*taxR),pm=spPromoCur();
@@ -460,6 +462,7 @@ function calc(){
  var warn=ord<min?'<div class="warn">Замовлено '+fmt(ord)+' сек, а в пакеті мінімум '+fmt(min)+' сек. Оплата за повний пакет. Можна додати виходів, ціна за секунду нижча за базову.</div>':'';
  o.innerHTML='<dl><div><dt>Станції</dt><dd>'+esc(r.label.length>70?r.label.slice(0,67)+'…':r.label)+'</dd></div><div><dt>Термін</dt><dd>'+days+' дн. (тариф «'+tD+' '+(tD===1?'день':'дн.')+'»)</dd></div><div><dt>Ефір замовлено</dt><dd>'+fmt(ord)+' сек</dd></div><div><dt>До оплати</dt><dd>'+fmt(pay)+' сек</dd></div><div><dt>Ціна пакета ('+tD+' '+(tD===1?'день':'дн.')+')</dt><dd>'+fmt(pkg)+' грн</dd></div><div><dt>Ціна за секунду</dt><dd>'+fmt2(pps)+' грн</dd></div>'+(pm?'<div><dt>Базова ціна за період</dt><dd>'+fmt(raw)+' грн</dd></div><div><dt>Знижка '+pm.discountPct+'% — '+esc(pm.comment)+'</dt><dd>−'+fmt(raw-base2)+' грн</dd></div>':vd?'<div><dt>Знижка за обсягом</dt><dd>−'+Math.round(vd*100)+'% (−'+fmt(raw-base2)+' грн)</dd></div>':'')+(fix?'<div><dt>Фіксована позиція</dt><dd>+'+fmt(fix)+' грн</dd></div>':'')+'<div><dt>Оподаткування</dt><dd>'+tn+'</dd></div></dl>'+warn+'<div class="tot">'+fmt(tot2)+' грн</div><small>Ціна без податку, якщо не обрано інше. 100% передоплата.</small><button type="button" class="btn" id="reqBtn">Надіслати запит</button>';
  lastText='ЗАПИТ З КАЛЬКУЛЯТОРА (реклама на радіо)\nСтанції: '+r.label+'\nТермін: '+days+' дн. (тариф '+tD+' дн.)'+(vd&&!pm?', знижка за обсягом −'+Math.round(vd*100)+'%':'')+(pm?'\nЗнижка '+pm.discountPct+'% — '+pm.comment+' (від базової ціни за період '+fmt(raw)+' грн)':'')+'\nРолики: '+S.clips.map(function(c){return c.d+' с × '+c.s+' виходів/день'}).join('; ')+'\nЕфір замовлено: '+fmt(ord)+' сек; до оплати: '+fmt(pay)+' сек (мінімум пакета '+fmt(min)+')\nФіксована позиція: '+(S.fixed?'так (+'+fmt(fix)+' грн)':'ні')+'\nОподаткування: '+tn+'\nВАРТІСТЬ: '+fmt(tot2)+' грн'
+ try{lastCalc=window.BlitzRadioSku?window.BlitzRadioSku.calc({tab:S.tab,days:days,total:tot2,bcSel:S.bcSel,combo:S.combo,regSel:S.regSel,netSel:S.netSel,netPreset:S.netPreset}):null}catch(e){lastCalc=null}
  bindCopy()
 }
 function bindCopy(){var b=$('reqBtn');if(!b)return;b.onclick=sendRequest}
@@ -467,10 +470,11 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-fmt]');if(!b)return;
  var v=PRICES.video.filter(function(x){return x[0]===b.dataset.fmt})[0];if(!v)return;
  lastText='ЗАПИТ: виготовлення рекламного ролика\nФормат: '+v[0]+'\nСценарій: '+fmt(v[1])+' грн; ролик: '+fmt(v[2])+' грн; разом: '+fmt(v[1]+v[2])+' грн (без податку)';
+ lastCalc=null;
  sendRequest()});
 function sendRequest(){
  var txt=(lastText||'Запит на рекламу на радіо')+'\n\nСторінка: '+CITIES[cur].n+' ('+location.hostname+')'+(window.blitzUtmText?window.blitzUtmText():'');
- if(window.blitzOpenForm){$('fm').textContent='';$('fbTxt').hidden=true;window.blitzOpenForm({message:txt,source:'calc'});return}
+ if(window.blitzOpenForm){$('fm').textContent='';$('fbTxt').hidden=true;window.blitzOpenForm({message:txt,source:'calc',calc:lastCalc||undefined});return}
  $('order').scrollIntoView({behavior:'smooth',block:'start'});
  $('fbTxt').hidden=false;$('fbTxt').textContent=txt;$('fm').innerHTML='Форма заявки не завантажилась. Скопіюйте розрахунок нижче й надішліть його нам або зателефонуйте: <a href="tel:+380672804030">+380 67 280 40 30</a>.'}
 function money(n){return fmt(n)+' грн'}

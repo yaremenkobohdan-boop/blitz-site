@@ -40,7 +40,7 @@
     b.type = 'button'; b.className = 'want-btn'; b.dataset.name = name; b.textContent = 'Хочу';
     b.addEventListener('click', function () {
       if (cart[name]) delete cart[name];
-      else cart[name] = { price: txt(c.querySelector('.price')), qty: txt(c.querySelector('.qty')) };
+      else { cart[name] = { price: txt(c.querySelector('.price')), qty: txt(c.querySelector('.qty')) }; var sk = c.getAttribute('data-sku'); if (sk) cart[name].sku = sk; }   /* data-sku — код каталогу BOS (лише радіо-картки); у кошику тримаємо для calc */
       save(); refresh();
     });
     body.appendChild(b);
@@ -57,14 +57,32 @@
     return lines.join('\n');
   }
 
+  /* Структурований calc для BOS (поле payload.calc у site-form.js). Лише коли кожна позиція кошика має SKU (data-sku) або це одна акція з пакетом (blitzLead з pkg); інакше — без calc */
+  var SKU_RE = /^\d{1,2}\.\d{1,2}\.\d{3}$/;
+  function buildCalc() {
+    var ks = Object.keys(cart); if (!ks.length) return undefined;
+    if (ks.length === 1 && cart[ks[0]].calc) return cart[ks[0]].calc;
+    var seen = {}, items = [];
+    for (var i = 0; i < ks.length; i++) {
+      var sk = cart[ks[i]].sku;
+      if (!sk || !SKU_RE.test(sk)) return undefined;
+      if (!seen[sk]) { seen[sk] = 1; items.push({ sku: sk, qty: 1 }); }
+    }
+    if (!items.length || items.length > 40) return undefined;
+    return { pkg: null, items: items };   /* total_grn і days не передаємо: у «Хочу» вони невідомі */
+  }
+
   bar.querySelector('.want-go').addEventListener('click', function () {
-    if (window.blitzOpenForm) { window.blitzOpenForm({ message: buildText(), source: 'want' }); return; }   /* вікно заявки (site-form.js): текст кошика — у «Суть запиту» */
+    if (window.blitzOpenForm) { window.blitzOpenForm({ message: buildText(), source: 'want', calc: buildCalc() }); return; }   /* вікно заявки (site-form.js): текст кошика — у «Суть запиту» */
     location.href = '/kontakty.html#zayavka';   /* запасний шлях, якщо site-form.js не завантажився */
   });
   bar.querySelector('.want-clear').addEventListener('click', function () { cart = {}; save(); refresh(); });
   /* Заявка з картки акції: одна позиція → вікно заявки */
-  window.blitzLead = function (name, price) {
+  window.blitzLead = function (name, price, pkg) {
     cart = {}; cart[name] = { price: price || '', qty: '' };
+    /* pkg (SKU пакета з data-lead-pkg картки акції): calc {pkg, items:[], total_grn (з тексту ціни), days:28}; без pkg або без розпізнаної ціни — без calc */
+    var tm = /^\s*(\d[\d\s\u00a0]*)\s*грн/.exec(price || ''), tot = tm ? parseInt(tm[1].replace(/[\s\u00a0]/g, ''), 10) : 0;
+    if (pkg && SKU_RE.test(pkg) && tot > 0) cart[name].calc = { pkg: pkg, items: [], total_grn: tot, days: 28 };
     save(); refresh();
     bar.querySelector('.want-go').click();
   };

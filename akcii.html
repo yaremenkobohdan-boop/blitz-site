@@ -55,7 +55,7 @@
   <p class="pc-terms">Калькулятор в іншому місті: <a href="https://fastiv.blitz.com.ua/#calc?promo=gruden26">Фастів</a> · <a href="https://uman.blitz.com.ua/#calc?promo=gruden26">Умань</a> · <a href="https://smila.blitz.com.ua/#calc?promo=gruden26">Сміла</a> · <a href="https://rokytne.blitz.com.ua/#calc?promo=gruden26">Рокитне</a> · <a href="https://bohuslav.blitz.com.ua/#calc?promo=gruden26">Богуслав</a></p>
   <div class="pc-cta"><a class="pc-btn" href="https://bila-tserkva.blitz.com.ua/#calc?promo=gruden26">Порахувати знижку</a></div>
 </article>
-<article class="promo-card" id="radio-8" data-type="radio" data-lead-name="Реклама на 8 радіостанціях, Біла Церква" data-lead-price="40 000 грн · 1 пакет · 22 400 сек">
+<article class="promo-card" id="radio-8" data-type="radio" data-lead-pkg="11.2.009" data-lead-name="Реклама на 8 радіостанціях, Біла Церква" data-lead-price="40 000 грн · 1 пакет · 22 400 сек">
   <div class="pc-top"><span class="pc-type">Радіо</span><span class="pc-badge">Постійна</span></div>
   <h3 class="pc-title">Реклама на 8 радіостанціях</h3>
   <p class="pc-desc">Місто: Біла Церква</p>
@@ -71,7 +71,7 @@
   <p class="pc-terms">Ціна довідкова, за конкретним замовленням. Точний розрахунок зробить менеджер.</p>
   <div class="pc-cta"><button type="button" class="pc-btn" data-lead>Залишити заявку</button></div>
 </article>
-<article class="promo-card" id="radio-16" data-type="radio" data-lead-name="Реклама на 16 радіостанціях, Біла Церква, Фастів, Умань, Богуслав, Рокитне, Сміла, Ставище" data-lead-price="52 500 грн · 1 пакет · 44 800 сек">
+<article class="promo-card" id="radio-16" data-type="radio" data-lead-pkg="11.2.022" data-lead-name="Реклама на 16 радіостанціях, Біла Церква, Фастів, Умань, Богуслав, Рокитне, Сміла, Ставище" data-lead-price="52 500 грн · 1 пакет · 44 800 сек">
   <div class="pc-top"><span class="pc-type">Радіо</span><span class="pc-badge">Постійна</span></div>
   <h3 class="pc-title">Реклама на 16 радіостанціях</h3>
   <p class="pc-desc">7 міст: Біла Церква, Фастів, Умань, Богуслав, Рокитне, Сміла, Ставище</p>
@@ -79,7 +79,7 @@
   <p class="pc-terms">Ціна довідкова, за конкретним замовленням. Точний розрахунок зробить менеджер.</p>
   <div class="pc-cta"><button type="button" class="pc-btn" data-lead>Залишити заявку</button></div>
 </article>
-<article class="promo-card" id="radio-uman2" data-type="radio" data-lead-name="Реклама на 2 радіостанціях, Умань" data-lead-price="4 000 грн · 1 пакет · 5 600 сек">
+<article class="promo-card" id="radio-uman2" data-type="radio" data-lead-pkg="07.2.002" data-lead-name="Реклама на 2 радіостанціях, Умань" data-lead-price="4 000 грн · 1 пакет · 5 600 сек">
   <div class="pc-top"><span class="pc-type">Радіо</span><span class="pc-badge">Постійна</span></div>
   <h3 class="pc-title">Реклама на 2 радіостанціях</h3>
   <p class="pc-desc">Місто: Умань</p>
@@ -106,7 +106,7 @@
     </div>
   </div>
 </section>
-<script src="assets/site-form.js?v=20261126b" data-form="request" defer></script>
+<script src="assets/site-form.js?v=20261203a" data-form="request" defer></script>
 
 
 <footer class="site-footer">
@@ -147,7 +147,7 @@
 </footer>
 <div class="mobile-call"><a href="tel:+380672804030">📞 Замовити дзвінок</a></div>
 <script src="assets/main.js"></script>
-<script src="assets/order.js?v=20261122c"></script>
+<script src="assets/order.js?v=20261203a"></script>
 <script>
 (function () {
   var P = window.BLITZ_PROMOS, grid = document.getElementById('promoGrid'), bar = document.getElementById('promoFilters');
@@ -206,7 +206,7 @@
   function lead(card) {
     var name = card.getAttribute('data-lead-name') || (card.querySelector('.pc-title') || {}).textContent || '';
     var price = card.getAttribute('data-lead-price') || '';
-    if (window.blitzLead) window.blitzLead(name, price);
+    if (window.blitzLead) window.blitzLead(name, price, card.getAttribute('data-lead-pkg') || '');
     else if (window.blitzOpenForm) window.blitzOpenForm({ message: 'ЗАПИТ: Акції\n' + name + (price ? ' — ' + price : '') + '\nСторінка: ' + location.href.split('#')[0], source: 'akcii' });
     else location.href = 'kontakty.html#zayavka';
   }
