@@ -438,6 +438,8 @@ function calc(){
   if(pm){months=12;disc=pm.discountPct/100;sub=Math.round(base*12*(1-disc));totAll=sub+Math.round(sub*taxR);tot=Math.round(sub/12*(1+taxR))}
   o.innerHTML='<dl><div><dt>Програма</dt><dd>'+esc(pr[0])+'</dd></div><div><dt>Базова ціна</dt><dd>'+fmt(base)+' грн/міс</dd></div>'+(disc?'<div><dt>'+(pm?'Акція «'+esc(pm.name)+'»':'Передоплата')+'</dt><dd>−'+Math.round(disc*100)+'%</dd></div>':'')+(months?'<div><dt>Ціна за місяць</dt><dd>'+fmt(tot)+' грн/міс</dd></div>':'')+'<div><dt>Оподаткування</dt><dd>'+tn+'</dd></div></dl><div class="tot">'+(months?fmt(totAll)+' грн':fmt(tot)+' грн/міс')+'</div><small>'+(months?'Разом за '+months+' міс. одним платежем. ':'')+'Ціна без податку, якщо не обрано інше. 100% передоплата.</small><button type="button" class="btn" id="reqBtn">Надіслати запит</button>';
   lastText='РІА «БЛІЦ» — розрахунок\nСпонсорство: '+pr[0]+'\nЦіна: '+fmt(tot)+' грн/міс ('+tn+')'+(months?'\nРазом за '+months+' міс. ('+(pm?'акція «'+pm.name+'»':'передоплата')+' −'+Math.round(disc*100)+'%): '+fmt(totAll)+' грн':'');
+  /* код програми в каталозі BOS: 11.3.001…022 у тому ж порядку, що й список програм */
+  if(PRICES.sponsor.length===22)lastCalc={pkg:null,items:[{sku:'11.3.'+('00'+(S.sp+1)).slice(-3),qty:months||1}],total_grn:months?totAll:tot,days:28*(months||1)};
   return bindCopy()
  }
  if(S.tab==='vid'){

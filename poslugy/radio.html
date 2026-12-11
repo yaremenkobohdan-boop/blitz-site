@@ -510,7 +510,7 @@
   // ---- Вибір станції: клік по ціні картки (або кнопка в модалці) відкриває вікно заявки з вибраною станцією в полі «Суть запиту» ----
   function selectStation(name, price, sku) {
     var msg = 'ЗАПИТ: Реклама на радіо (обрано з сайту)\n1. ' + name + (price ? ' — ' + price : '') + '\nСторінка: ' + location.href.split('#')[0];
-    if (window.blitzOpenForm) window.blitzOpenForm({ message: msg, source: 'radio', calc: sku ? { pkg: null, items: [{ sku: sku, qty: 1 }] } : undefined });   // calc: SKU станції (data-sku), без суми/днів
+    if (window.blitzOpenForm) window.blitzOpenForm({ message: msg, source: 'radio', calc: sku ? (window.blitzStationCalc ? window.blitzStationCalc([sku]) : { pkg: null, items: [{ sku: sku, qty: 1 }] }) : undefined });   // calc: SKU станції, сума за прайсом, 28 днів
     else location.href = '../kontakty.html#zayavka';
   }
 
@@ -623,7 +623,8 @@
 })();
 </script>
 <script src="../assets/main.js"></script>
-<script src="../assets/order.js?v=20261203a"></script>
+<script src="../assets/radio-set.js?v=20261211b"></script>
+<script src="../assets/order.js?v=20261211b"></script>
 <script src="../assets/site-form.js?v=20261203a" data-form="request" defer></script>
 <script src="../assets/radio-page.js?v=20261121r2"></script>
 </body>

@@ -64,7 +64,7 @@
   <p class="pc-terms">Ціна довідкова, за конкретним замовленням. Точний розрахунок зробить менеджер.</p>
   <div class="pc-cta"><button type="button" class="pc-btn" data-lead>Залишити заявку</button></div>
 </article>
-<article class="promo-card" id="radio-10" data-type="radio" data-lead-name="Реклама на 10 радіостанціях, Біла Церква, Фастів" data-lead-price="44 000 грн · 1 пакет · 28 000 сек">
+<article class="promo-card" id="radio-10" data-type="radio" data-lead-skus="10.3.001,11.2.001,15.2.001,18.2.001,10.5.001,10.2.001,10.4.001,10.6.001,02.2.001,02.3.001" data-lead-name="Реклама на 10 радіостанціях, Біла Церква, Фастів" data-lead-price="44 000 грн · 1 пакет · 28 000 сек">
   <div class="pc-top"><span class="pc-type">Радіо</span><span class="pc-badge">Постійна</span></div>
   <h3 class="pc-title">Реклама на 10 радіостанціях</h3>
   <p class="pc-desc">2 міста: Біла Церква, Фастів</p>
@@ -148,7 +148,7 @@
 </footer>
 <div class="mobile-call"><a href="tel:+380672804030">📞 Замовити дзвінок</a></div>
 <script src="assets/main.js"></script>
-<script src="assets/order.js?v=20261203a"></script>
+<script src="assets/order.js?v=20261211b"></script>
 <script>
 (function () {
   var P = window.BLITZ_PROMOS, grid = document.getElementById('promoGrid'), bar = document.getElementById('promoFilters');
@@ -207,7 +207,7 @@
   function lead(card) {
     var name = card.getAttribute('data-lead-name') || (card.querySelector('.pc-title') || {}).textContent || '';
     var price = card.getAttribute('data-lead-price') || '';
-    if (window.blitzLead) window.blitzLead(name, price, card.getAttribute('data-lead-pkg') || '');
+    if (window.blitzLead) window.blitzLead(name, price, card.getAttribute('data-lead-pkg') || '', card.getAttribute('data-lead-skus') || '');
     else if (window.blitzOpenForm) window.blitzOpenForm({ message: 'ЗАПИТ: Акції\n' + name + (price ? ' — ' + price : '') + '\nСторінка: ' + location.href.split('#')[0], source: 'akcii' });
     else location.href = 'kontakty.html#zayavka';
   }
