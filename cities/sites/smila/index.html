@@ -446,6 +446,9 @@ function calc(){
   var v=PRICES.video[S.vidStyle],bo=S.vidBuyout,sc=!bo&&S.vidParts.sc?v[1]:0,cl=!bo&&S.vidParts.cl?v[2]:0,b=bo?v[4]:sc+cl,t3=b*(1+taxR);
   o.innerHTML='<dl><div><dt>Стиль</dt><dd>'+v[0]+'</dd></div>'+(bo?'<div><dt>Викуп (сценарій і ролик для інших радіостанцій)</dt><dd>'+fmt(b)+' грн</dd></div>':'<div><dt>Сценарій</dt><dd>'+fmt(sc)+' грн</dd></div><div><dt>Ролик</dt><dd>'+fmt(cl)+' грн</dd></div>')+'<div><dt>Оподаткування</dt><dd>'+tn+'</dd></div></dl><div class="tot">'+fmt(t3)+' грн</div><button type="button" class="btn" id="reqBtn">Надіслати запит</button>';
   lastText='РІА «БЛІЦ» — розрахунок\nВиготовлення: '+v[0]+(bo?', викуп (для інших радіостанцій) '+fmt(b):', сценарій '+fmt(sc)+', ролик '+fmt(cl))+'\nРазом: '+fmt(t3)+' грн ('+tn+')';
+  /* коди каталогу BOS: сценарій і запис за стилем (інформаційний, ігровий, пісенний); «викуп» коду не має */
+  var vi=[];if(!bo&&S.vidParts.sc)vi.push({sku:['21.1.004','21.1.003','21.1.002'][S.vidStyle],qty:1});if(!bo&&S.vidParts.cl)vi.push({sku:['21.5.005','21.5.004','21.5.006'][S.vidStyle],qty:1});
+  if(vi.length)lastCalc={pkg:null,items:vi,total_grn:Math.round(t3),days:null};
   return bindCopy()
  }
  setHow();
